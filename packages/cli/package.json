@@ -1,0 +1,22 @@
+{
+  "name": "@agentcli/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "bin": { "agentcli": "src/index.ts" },
+  "dependencies": {
+    "@agentcli/core": "*",
+    "@agentcli/sdk": "*",
+    "ink": "^5.0.1",
+    "react": "^18.3.0",
+    "yargs": "^17.7.2",
+    "chalk": "^5.3.0",
+    "ink-spinner": "^5.0.0",
+    "string-width": "^7.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.0",
+    "@types/yargs": "^17.0.0",
+    "typescript": "^5.6.0"
+  }
+}
