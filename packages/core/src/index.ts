@@ -3,6 +3,7 @@ export { ProviderRegistry } from './model/provider-registry.js'
 export { AnthropicProvider } from './model/anthropic-provider.js'
 export { GoogleProvider } from './model/google-provider.js'
 export { OpenAICompatProvider } from './model/openai-compat-provider.js'
+export { OllamaProvider } from './model/ollama-provider.js'
 
 // Tool layer
 export { ToolRegistry } from './tool/tool-registry.js'

@@ -80,6 +80,19 @@ export function SinglePaneLayout({ session, onCreateSession, onCloseSession }: S
     if (text.trim()) handleSubmit(text)
   }, [submit, handleSubmit])
 
+  const getCompletions = useCallback(
+    (input: string): string[] => {
+      if (!input.startsWith('/')) return []
+      const prefix = input.slice(1).toLowerCase()
+      return cmdRegistry
+        .getAll()
+        .map((cmd) => `/${cmd.name}`)
+        .filter((name) => name.slice(1).startsWith(prefix))
+        .sort()
+    },
+    [],
+  )
+
   return (
     <Box flexDirection="column" height="100%">
       <Header
@@ -99,6 +112,7 @@ export function SinglePaneLayout({ session, onCreateSession, onCloseSession }: S
         onHistoryDown={() => navigateHistory('down')}
         isDisabled={isDisabled}
         placeholder="Ask anything... (/help for commands, /new for new session)"
+        getCompletions={getCompletions}
       />
 
       <Footer sessionCount={1} />

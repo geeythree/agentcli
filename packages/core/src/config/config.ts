@@ -1,5 +1,6 @@
 import { AnthropicProvider } from '../model/anthropic-provider.js'
 import { GoogleProvider } from '../model/google-provider.js'
+import { OllamaProvider } from '../model/ollama-provider.js'
 import { OpenAICompatProvider } from '../model/openai-compat-provider.js'
 import { ProviderRegistry } from '../model/provider-registry.js'
 import { PolicyStore } from '../permission/policy-store.js'
@@ -86,6 +87,10 @@ function buildProviderRegistry(): ProviderRegistry {
   if (process.env.OPENAI_API_KEY) {
     registry.register(new OpenAICompatProvider({ apiKey: process.env.OPENAI_API_KEY }))
   }
+
+  // Register Ollama — uses OLLAMA_BASE_URL or defaults to localhost:11434
+  const ollamaBaseURL = process.env.OLLAMA_BASE_URL ?? 'http://localhost:11434'
+  registry.register(new OllamaProvider(ollamaBaseURL))
 
   // Always ensure Anthropic is registered (will fail at runtime if no key)
   if (!process.env.ANTHROPIC_API_KEY) {
