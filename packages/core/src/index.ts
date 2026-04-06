@@ -1,5 +1,7 @@
 // Model layer
 export { ProviderRegistry } from './model/provider-registry.js'
+export { CircuitBreaker } from './model/circuit-breaker.js'
+export { withRetryStream, hedgedStream, isRetryable, isNonRetryable, getErrorStatus } from './model/retry.js'
 export { AnthropicProvider } from './model/anthropic-provider.js'
 export { GoogleProvider } from './model/google-provider.js'
 export { OpenAICompatProvider } from './model/openai-compat-provider.js'

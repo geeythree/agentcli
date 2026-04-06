@@ -1,8 +1,10 @@
 import type { ModelProvider } from '@agentcli/sdk'
+import { CircuitBreaker } from './circuit-breaker.js'
 
 export class ProviderRegistry {
   private providers = new Map<string, ModelProvider>()
   private defaultId: string | undefined
+  private circuitBreaker = new CircuitBreaker()
 
   register(provider: ModelProvider): void {
     this.providers.set(provider.id, provider)
@@ -24,5 +26,17 @@ export class ProviderRegistry {
   setDefault(id: string): void {
     if (!this.providers.has(id)) throw new Error(`Provider '${id}' not registered`)
     this.defaultId = id
+  }
+
+  recordFailure(providerId: string, status?: number): void {
+    this.circuitBreaker.recordFailure(providerId, status)
+  }
+
+  recordSuccess(providerId: string): void {
+    this.circuitBreaker.recordSuccess(providerId)
+  }
+
+  isDegraded(providerId: string): boolean {
+    return this.circuitBreaker.isDegraded(providerId)
   }
 }
