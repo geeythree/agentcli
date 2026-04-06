@@ -25,6 +25,8 @@ export interface SessionEvent {
     | 'error'
     | 'turn_complete'
     | 'history_cleared'
+    | 'context_pressure'
+    | 'context_compressed'
   sessionId: string
   payload: unknown
 }
