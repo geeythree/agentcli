@@ -1,4 +1,6 @@
 import type { ContentPart, Message, ModelProvider } from '@agentcli/sdk'
+import { compressHistory } from '../context/compression.js'
+import { TokenBudget } from '../context/token-budget.js'
 import type { Scheduler } from '../scheduler/scheduler.js'
 import type { ToolCallRequest } from '../scheduler/types.js'
 import type { ToolRegistry } from '../tool/tool-registry.js'
@@ -25,6 +27,10 @@ export class AgentLoop {
       this.deps
     const maxTurns = this.deps.maxTurns ?? 20
 
+    const models = await provider.listModels()
+    const modelInfo = models.find((m) => m.id === model)
+    const budget = new TokenBudget(modelInfo?.contextWindow ?? 200_000)
+
     history.add(userMessage)
     onEvent({ type: 'user_message', sessionId, payload: { message: userMessage } })
 
@@ -34,6 +40,14 @@ export class AgentLoop {
       const tools = toolRegistry.getSchemas()
       const messages = history.getAll()
 
+      const usage = budget.getUsage()
+      if (usage.percentUsed > 90) {
+        history.replace(compressHistory(messages))
+        onEvent({ type: 'context_compressed', sessionId, payload: { usage } })
+      } else if (usage.percentUsed > 75) {
+        onEvent({ type: 'context_pressure', sessionId, payload: { usage } })
+      }
+
       let assistantText = ''
       let assistantThinking = ''
       const toolUses: Array<ContentPart & { type: 'tool_use' }> = []
@@ -42,7 +56,7 @@ export class AgentLoop {
       try {
         const stream = provider.stream({
           model,
-          messages,
+          messages: history.getAll(),
           system: systemPrompt,
           tools: tools.length > 0 ? tools : undefined,
           abortSignal: signal,
@@ -89,6 +103,12 @@ export class AgentLoop {
                 if (acc) {
                   acc.argsBuffer += event.delta ?? ''
                 }
+              }
+              break
+
+            case 'usage':
+              if (event.usage) {
+                budget.track(event.usage.inputTokens, event.usage.outputTokens)
               }
               break
 

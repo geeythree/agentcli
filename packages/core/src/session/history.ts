@@ -16,6 +16,10 @@ export class ConversationHistory {
     return this.messages.slice(-n)
   }
 
+  replace(messages: Message[]): void {
+    this.messages = [...messages]
+  }
+
   clear(): void {
     this.messages = []
   }

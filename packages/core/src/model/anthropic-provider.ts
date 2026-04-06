@@ -253,7 +253,17 @@ export class AnthropicProvider implements ModelProvider {
     const contentBlockMeta = new Map<number, { id: string; name: string }>()
 
     for await (const event of stream) {
-      if (event.type === 'content_block_start') {
+      if (event.type === 'message_start') {
+        if (event.message.usage) {
+          yield {
+            type: 'usage',
+            usage: {
+              inputTokens: event.message.usage.input_tokens,
+              outputTokens: event.message.usage.output_tokens,
+            },
+          }
+        }
+      } else if (event.type === 'content_block_start') {
         if (event.content_block.type === 'tool_use') {
           contentBlockMeta.set(event.index, {
             id: event.content_block.id,
