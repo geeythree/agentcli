@@ -8,6 +8,8 @@ export interface SessionConfig {
   workDir: string
   model: string
   providerId: string
+  /** Ordered list of provider IDs to try if the primary provider fails. */
+  fallbackProviderIds?: string[]
   systemPrompt?: string
   approvalMode: ApprovalMode
   maxTurns?: number
@@ -27,6 +29,8 @@ export interface SessionEvent {
     | 'history_cleared'
     | 'context_pressure'
     | 'context_compressed'
+    | 'provider_retry'
+    | 'provider_fallback'
   sessionId: string
   payload: unknown
 }

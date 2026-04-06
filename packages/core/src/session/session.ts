@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events'
-import type { Message } from '@agentcli/sdk'
+import type { Message, ModelProvider } from '@agentcli/sdk'
 import { MessageBus } from '../bus/message-bus.js'
 import type { ProviderRegistry } from '../model/provider-registry.js'
 import { PolicyEngine } from '../permission/policy-engine.js'
@@ -31,6 +31,10 @@ export class Session {
     const provider = deps.providerRegistry.get(config.providerId)
     if (!provider) throw new Error(`Provider '${config.providerId}' not registered`)
 
+    const fallbackProviders = (config.fallbackProviderIds ?? [])
+      .map((id) => deps.providerRegistry.get(id))
+      .filter((p): p is ModelProvider => p !== undefined)
+
     this.history = new ConversationHistory()
     this.bus = new MessageBus()
     this.policyEngine = new PolicyEngine(config.approvalMode, config.initialRules ?? [])
@@ -45,6 +49,8 @@ export class Session {
 
     this.loop = new AgentLoop({
       provider,
+      fallbackProviders,
+      providerRegistry: deps.providerRegistry,
       model: config.model,
       scheduler: this.scheduler,
       history: this.history,
